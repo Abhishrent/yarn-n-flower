@@ -97,8 +97,13 @@
     const textW = maxX - minX;
     const textH = maxY - minY;
     // Scale to fill ~72% of canvas width; clamp so tall letters stay within 55% of height
-    const scaleByW = (W * 0.72) / textW;
-    const scaleByH = (H * 0.55) / textH;
+    let scaleByW = (W * 0.72) / textW;
+    let scaleByH = (H * 0.55) / textH;
+    // Reduce scale for "welcome" text to match "yarn and flower" size
+    if (targetText === INITIAL_TEXT) {
+      scaleByW *= 0.68;
+      scaleByH *= 0.68;
+    }
     const scale = Math.min(scaleByW, scaleByH);
     const finalW = textW * scale;
 
