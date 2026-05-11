@@ -28,13 +28,32 @@
   const TEXT_SEGS = 220;
   const START_IDX = 40;
 
-  // Change this variable to set the default text string
-  let targetText = "yarn and flower";
+  // ===== CONFIGURATION =====
+  const INITIAL_TEXT = "welcome";
+  const INTERACTION_TEXT = "yarn and flower";
+  // =========================
+
+  // Text states
+  let targetText = INITIAL_TEXT;
+  let hasShownInitial = false;
+  let hasInteracted = false;
+  let initialAnimationComplete = false;
 
   function updateTargetText() {
     const input = document.getElementById('txt');
-    if (input) {
+    if (input && input.value) {
       targetText = input.value.trim() || " ";
+      initTextPath();
+      if (textTotalLen > 0) segLen = textTotalLen / SEGS;
+      morphProgress = 0;
+      isFlicked = true;
+    }
+  }
+
+  function switchToInteractionText() {
+    if (!hasInteracted) {
+      hasInteracted = true;
+      targetText = INTERACTION_TEXT;
       initTextPath();
       if (textTotalLen > 0) segLen = textTotalLen / SEGS;
       morphProgress = 0;
@@ -136,6 +155,12 @@
     initRope();
   }
 
+  // Start animation on load
+  function startInitialAnimation() {
+    isFlicked = true;
+    hasShownInitial = true;
+  }
+
   let nodes = [], segLen = 0;
 
   function initRope() {
@@ -159,12 +184,16 @@
     mouse.x = nx;
     mouse.y = ny;
 
-    if (!isFlicked && mouseVel > 5) {
+    // First interaction: switch text (only after initial animation completes)
+    if (hasShownInitial && initialAnimationComplete && !hasInteracted && mouseVel > 2) {
+      switchToInteractionText();
+    }
+
+    if (isFlicked && mouseVel > 5) {
       for (let i = 0; i <= SEGS; i++) {
         const dx = nodes[i].x - mouse.x;
         const dy = nodes[i].y - mouse.y;
         if (Math.hypot(dx, dy) < 80) {
-          isFlicked = true;
           break;
         }
       }
@@ -175,6 +204,10 @@
   function update() {
     if (isFlicked) {
       morphProgress = Math.min(1, morphProgress + 0.005);
+      // Mark initial animation as complete once morphProgress reaches 1
+      if (!hasInteracted && morphProgress === 1) {
+        initialAnimationComplete = true;
+      }
     }
     let offsetX = 0, offsetY = 0;
     if (isFlicked && targetPoints.length > 0) {
@@ -255,5 +288,6 @@
 
   resize();
   window.addEventListener('resize', () => { resize(); });
+  startInitialAnimation();
   loop();
 </script>
