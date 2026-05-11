@@ -1,0 +1,211 @@
+<canvas id="c" style="display:block;width:100%;height:420px;background:#fdf9f5;cursor:crosshair;"></canvas>
+
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W, H, mouse = { x: -9999, y: -9999 };
+  let isFlicked = false;
+  let targetPoints = [];
+  let textTotalLen = 0;
+  const SEGS = 300;
+  const TEXT_SEGS = 220;
+  const START_IDX = 40;
+
+  function initTextPath() {
+    const svgPathStr = "M0 -183.5C0 -183.5 148 -313.6 148 -313.6C148 -313.6 -11.6 -158.8 -56.8 -55.2C-56.8 -55.2 -90.4 35.6 40.4 -12.8C40.4 -12.8 112 -26.4 228.8 -146.4C305.6 -225.6 294 -216.8 383.2 -311.6C294.8 -220 -59.6 414.8 -290.4 383.2C-384 370 -228.8 219.6 15.6 142.8C103.2 115.2 243.2 44.8 324.8 -42.8C406.8 -130.8 446.8 -179.1 446 -183.5 L446 -183.5C446 -183.5 620.8 -364.4 728.4 -312.4C729.2 -315.2 755.6 -298.8 732.8 -235.6C732.8 -235.6 773.6 -322 690.8 -318.4C668.4 -317.6 520 -280.8 422 -90.8C422 -90.8 389.6 0 453.6 0C463.6 0 476 -3.6 491.6 -8.8C499.2 -11.2 568.4 -45.6 645.2 -131.2C734 -230.4 754 -250 807.6 -309.6C802.8 -310.8 612.4 -74 616.4 -28.4C616.4 -28.4 613.6 -0.4 646 0C657.2 0 673.6 -1.6 695.2 -11.6C695.2 -11.6 786 -55.9 887.6 -183.5 L887.6 -183.5C925.6 -224.3 964 -280.8 986 -322.4C1018.8 -384.8 956.8000000000001 -380.8 954.4 -334.4C954 -280.4 1064.8 -276 1137.6 -260C1151.6 -256.4 908.4 -94 941.2 -26.8C941.2 -26.8 955.2 23.6 1044 -19.6C1074.8 -34.8 1147.2 -95.1 1223.6 -183.5 L1223.6 -183.5C1224.3999999999999 -186.7 1339.6 -324.4 1367.1999999999998 -322C1386.8 -320.4 1393.6 -298.4 1350 -228.4C1350 -228.4 1214.3999999999999 -11.6 1214.3999999999999 -11.6C1207.6 10.4 1342 -144 1451.6 -249.2C1554.3999999999999 -348 1668 -354.4 1585.1999999999998 -227.6C1562.3999999999999 -198.8 1527.1999999999998 -160 1494.8 -125.6C1408.8 -34 1440.8 32 1540 -8.4C1569.6 -21.2 1640 -57.5 1736 -183.5 L2236 -183.5C2236 -183.5 2410.8 -364.4 2518.4 -312.4C2519.2 -315.2 2545.6 -298.8 2522.8 -235.6C2522.8 -235.6 2563.6 -322 2480.8 -318.4C2458.4 -317.6 2310 -280.8 2212 -90.8C2212 -90.8 2179.6 0 2243.6 0C2253.6 0 2266 -3.6 2281.6 -8.8C2289.2 -11.2 2358.4 -45.6 2435.2 -131.2C2524 -230.4 2544 -250 2597.6 -309.6C2592.8 -310.8 2402.4 -74 2406.4 -28.4C2406.4 -28.4 2403.6 -0.4 2436 0C2447.2 0 2463.6 -1.6 2485.2 -11.6C2485.2 -11.6 2576 -55.9 2677.6 -183.5 L2677.6 -183.5C2678.4 -186.7 2793.6 -324.4 2821.2 -322C2840.7999999999997 -320.4 2847.6 -298.4 2804 -228.4C2804 -228.4 2668.4 -11.6 2668.4 -11.6C2661.6 10.4 2796 -144 2905.6 -249.2C3008.4 -348 3122 -354.4 3039.2 -227.6C3016.4 -198.8 2981.2 -160 2948.7999999999997 -125.6C2862.7999999999997 -34 2894.7999999999997 32 2994 -8.4C3023.6 -21.2 3094 -57.5 3190 -183.5 L3190 -183.5C3201.6 -201.5 3468.8 -436.4 3472 -254.8C3490.8 -271.6 3435.2 -432.8 3214 -190.4C3159.2 -127.6 3115.6 -4.8 3190 0C3245.2 0 3294 -48 3396.4 -154.8C3559.2 -344.4 3693.6 -555.2 3841.6 -756.4C3666.4 -502.8 3489.2 -275.2 3351.6 -51.6C3351.2 -50.8 3327.2 3.6 3372.4 0C3482 -8.4 3572 -130.7 3618 -183.5 L4080.4 -85.6C4105.6 -12.4 4041.2 160.8 4041.2 160.8C3994.8 310.8 3902 371.6 3902 371.6C3800 418 3832.4 316.4 3832.4 316.4C3823.6 281.6 4224.4 -330 4396.4 -578.4C4434.4 -633.2 4554.4 -817.2 4602 -739.2C4626.8 -658.8 4507.2 -508.8 4507.2 -508.8C4265.2 -192.4 4140.4 -165.2 4128.8 -168.8C4123.6 -170.8 4102.4 -164 4096.4 -203.6C4096.4 -203.6 4111.2 -219.6 4094.8 -235.6C4095.2 -238.8 4060.4 -246.8 4072.4 -176.8C4079.2 -141.6 4120 -95.2 4143.2 -86.8C4167.2 -78 4280.8 -48.7 4391.2 -183.5 L4818.4 -756C4818.4 -756 4587.2 -416.8 4404.8 -170.8C4315.2 -49.2 4288.4 30 4413.2 -10.8C4460.4 -26.4 4550.8 -108.7 4616 -183.5 L4860.8 -181.2C4883.6 -248.8 4898.4 -316.8 4827.6 -317.6C4682.8 -319.2 4505.6 -14.4 4631.2 0C4652.4 1.2 4680.8 -3.2 4716.4 -19.6C4754.8 -42.8 4803.2 -70.4 4852.8 -164.4C4868.8 -195.2 4785.2 -131.6 4817.2 -85.6C4820.4 -81.2 4865.2 -51.9 4977.6 -183.5 L4977.6 -183.5C4977.6 -183.5 5124 -313.2 5124 -313.2C5124 -313.2 4954.8 -138 4908.400000000001 -47.6C4875.200000000001 16.8 4949.6 0.4 4970.8 -11.2C5123.6 -95.2 5152.400000000001 -138 5338.400000000001 -312.8C5361.6 -324.4 5120.400000000001 -63.6 5120 -27.6C5120 -18.8 5114.400000000001 18 5184 -11.2C5184 -11.2 5324.8 -64 5448.400000000001 -205.2C5449.6 -206.4 5523.6 -297.2 5513.200000000001 -323.2C5499.6 -358 5458.400000000001 -234.4 5384.400000000001 -130C5360 -91.2 5392.8 -71.6 5432 -86.8C5432 -86.8 5497.6 -122.3 5548 -183.5 L5535.6 -136.8C5535.6 -136.8 5642.8 -162.4 5695.6 -190.4C5744.8 -216.4 5806.8 -250.8 5803.6 -295.6C5803.6 -295.6 5796.8 -352 5699.6 -306.4C5668 -291.6 5543.6 -206 5520.8 -100.8C5520.8 -100.8 5498.4 -0.4 5605.6 3.2C5611.6 3.2 5683.2 1.2 5765.2 -62.8C5765.2 -62.8 5838.4 -125.5 5879.6 -183.5 L5879.6 -183.5C5917.6 -224.3 5956 -280.8 5978 -322.4C6010.8 -384.8 5948.8 -380.8 5946.400000000001 -334.4C5946 -280.4 6056.8 -276 6129.6 -260C6143.6 -256.4 5900.400000000001 -94 5933.200000000001 -26.8C5933.200000000001 -26.8 5947.200000000001 23.6 6036 -19.6C6066.8 -34.8 6139.200000000001 -95.1 6215.6 -183.5";
+    const pathElem = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    pathElem.setAttribute("d", svgPathStr);
+    const len = pathElem.getTotalLength();
+    const rawPath = [];
+    for (let i = 0; i <= 800; i++) {
+      const pt = pathElem.getPointAtLength(i * len / 800);
+      rawPath.push({ x: pt.x, y: pt.y });
+    }
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let p of rawPath) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+
+    const textW = maxX - minX;
+    const targetW = W * 0.45;
+    const scale = targetW / textW;
+
+    const path = rawPath.map(p => ({
+      x: (p.x - minX) * scale - (targetW / 2),
+      y: (p.y - minY) * scale - ((maxY - minY) * scale / 2)
+    }));
+
+    targetPoints = [];
+    if (path.length > 0) {
+      let totalLen = 0;
+      const lens = [0];
+      for (let i = 1; i < path.length; i++) {
+        const dx = path[i].x - path[i - 1].x;
+        const dy = path[i].y - path[i - 1].y;
+        totalLen += Math.hypot(dx, dy);
+        lens.push(totalLen);
+      }
+
+      for (let i = 0; i <= TEXT_SEGS; i++) {
+        const targetDist = (i / TEXT_SEGS) * totalLen;
+        let j = 1;
+        while (j < lens.length && lens[j] < targetDist) j++;
+        if (j >= lens.length) {
+          targetPoints.push({ x: path[path.length - 1].x, y: path[path.length - 1].y });
+          continue;
+        }
+        const p0 = path[j - 1];
+        const p1 = path[j];
+        const d0 = lens[j - 1];
+        const d1 = lens[j];
+        const t = d1 === d0 ? 0 : (targetDist - d0) / (d1 - d0);
+        targetPoints.push({
+          x: p0.x + (p1.x - p0.x) * t,
+          y: p0.y + (p1.y - p0.y) * t
+        });
+      }
+
+      const x0 = W * 0.06, y0 = H * 0.5;
+      const x1 = W * 0.94, y1 = H * 0.5;
+      const leftDist = Math.hypot((targetPoints[0].x + W * 0.5) - x0, (targetPoints[0].y + H * 0.5) - y0);
+      const rightDist = Math.hypot((targetPoints[TEXT_SEGS].x + W * 0.5) - x1, (targetPoints[TEXT_SEGS].y + H * 0.5) - y1);
+      textTotalLen = leftDist + totalLen + rightDist;
+    }
+  }
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+    H = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+    canvas.style.width = canvas.offsetWidth + 'px';
+    canvas.style.height = '420px';
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    W = canvas.offsetWidth;
+    H = 420;
+    initTextPath();
+    initRope();
+  }
+
+  let nodes = [], segLen = 0;
+
+  function initRope() {
+    nodes = [];
+    const x0 = W * 0.06, x1 = W * 0.94;
+    segLen = (x1 - x0) / SEGS;
+    for (let i = 0; i <= SEGS; i++) {
+      const x = x0 + (i / SEGS) * (x1 - x0);
+      const y = H * 0.5;
+      nodes.push({ x, y, ox: x - 0.3, oy: y });
+    }
+    isFlicked = false;
+  }
+
+  let mouseVel = 0;
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const nx = e.clientX - r.left;
+    const ny = e.clientY - r.top;
+    mouseVel = Math.hypot(nx - mouse.x, ny - mouse.y);
+    mouse.x = nx;
+    mouse.y = ny;
+
+    if (!isFlicked && mouseVel > 5) {
+      for (let i = 0; i <= SEGS; i++) {
+        const dx = nodes[i].x - mouse.x;
+        const dy = nodes[i].y - mouse.y;
+        if (Math.hypot(dx, dy) < 80) {
+          isFlicked = true;
+          break;
+        }
+      }
+    }
+  });
+  canvas.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  function update() {
+    let offsetX = 0, offsetY = 0;
+    if (isFlicked && targetPoints.length > 0) {
+      const targetSegLen = textTotalLen / SEGS;
+      segLen += (targetSegLen - segLen) * 0.02;
+
+      let cx = 0, cy = 0;
+      for (let i = START_IDX; i <= START_IDX + TEXT_SEGS; i++) {
+        cx += nodes[i].x; cy += nodes[i].y;
+      }
+      cx /= (TEXT_SEGS + 1); cy /= (TEXT_SEGS + 1);
+
+      let tcx = 0, tcy = 0;
+      for (let p of targetPoints) { tcx += p.x; tcy += p.y; }
+      tcx /= targetPoints.length; tcy /= targetPoints.length;
+
+      offsetX = cx - tcx;
+      offsetY = cy - tcy;
+    }
+
+    for (let i = 0; i <= SEGS; i++) {
+      const n = nodes[i];
+      const vx = (n.x - n.ox) * 0.97;
+      const vy = (n.y - n.oy) * 0.97;
+      n.ox = n.x; n.oy = n.y;
+      n.x += vx;
+      n.y += vy + 0.05;
+
+      if (isFlicked && targetPoints.length > 0 && i >= START_IDX && i <= START_IDX + TEXT_SEGS) {
+        const tIdx = i - START_IDX;
+        const tx = targetPoints[tIdx].x + offsetX;
+        const ty = targetPoints[tIdx].y + offsetY;
+
+        n.x += (tx - n.x) * 0.25;
+        n.y += (ty - n.y) * 0.25;
+      }
+
+      const dx = n.x - mouse.x, dy = n.y - mouse.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 80 && d > 0.1) {
+        const f = ((80 - d) / 80) * 7;
+        n.x += (dx / d) * f;
+        n.y += (dy / d) * f;
+      }
+    }
+    for (let iter = 0; iter < 80; iter++) {
+      for (let i = 0; i < SEGS; i++) {
+        const a = nodes[i], b = nodes[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        const diff = (d - segLen) / d * 0.5;
+        a.x += dx * diff; a.y += dy * diff;
+        b.x -= dx * diff; b.y -= dy * diff;
+      }
+      nodes[0].x = W * 0.06; nodes[0].y = H * 0.5;
+      nodes[SEGS].x = W * 0.94; nodes[SEGS].y = H * 0.5;
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.beginPath();
+    ctx.moveTo(nodes[0].x, nodes[0].y);
+    for (let i = 1; i < nodes.length - 1; i++) {
+      const mx = (nodes[i].x + nodes[i + 1].x) / 2;
+      const my = (nodes[i].y + nodes[i + 1].y) / 2;
+      ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, mx, my);
+    }
+    ctx.lineTo(nodes[SEGS].x, nodes[SEGS].y);
+
+    ctx.strokeStyle = '#c97c50';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function loop() { requestAnimationFrame(loop); update(); draw(); }
+
+  resize();
+  window.addEventListener('resize', () => { resize(); });
+  loop();
+</script>
