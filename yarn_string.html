@@ -455,12 +455,10 @@
     isFlicked = false;
   }
 
-  let mouseVel = 0;
   canvas.addEventListener('mousemove', e => {
     const r = canvas.getBoundingClientRect();
     const nx = e.clientX - r.left;
     const ny = e.clientY - r.top;
-    mouseVel = Math.hypot(nx - mouse.x, ny - mouse.y);
     mouse.x = nx;
     mouse.y = ny;
 
