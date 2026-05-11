@@ -140,7 +140,7 @@
 
   function initRope() {
     nodes = [];
-    const x0 = W * 0.06, x1 = W * 0.94;
+    const x0 = 0, x1 = W;
     segLen = (x1 - x0) / SEGS;
     for (let i = 0; i <= SEGS; i++) {
       const x = x0 + (i / SEGS) * (x1 - x0);
@@ -227,8 +227,8 @@
         a.x += dx * diff; a.y += dy * diff;
         b.x -= dx * diff; b.y -= dy * diff;
       }
-      nodes[0].x = W * 0.06; nodes[0].y = H * 0.5;
-      nodes[SEGS].x = W * 0.94; nodes[SEGS].y = H * 0.5;
+      nodes[0].x = 0; nodes[0].y = H * 0.5;
+      nodes[SEGS].x = W; nodes[SEGS].y = H * 0.5;
     }
   }
 
