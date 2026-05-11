@@ -29,7 +29,7 @@
   const START_IDX = 40;
 
   // Change this variable to set the default text string
-  let targetText = "WELCOME";
+  let targetText = "yarn and flower";
 
   function updateTargetText() {
     const input = document.getElementById('txt');
@@ -181,18 +181,12 @@
       const targetSegLen = textTotalLen / SEGS;
       segLen += (targetSegLen - segLen) * 0.02;
 
-      let cx = 0, cy = 0;
-      for (let i = START_IDX; i <= START_IDX + TEXT_SEGS; i++) {
-        cx += nodes[i].x; cy += nodes[i].y;
-      }
-      cx /= (TEXT_SEGS + 1); cy /= (TEXT_SEGS + 1);
+      let tcy = 0;
+      for (let p of targetPoints) { tcy += p.y; }
+      tcy /= targetPoints.length;
 
-      let tcx = 0, tcy = 0;
-      for (let p of targetPoints) { tcx += p.x; tcy += p.y; }
-      tcx /= targetPoints.length; tcy /= targetPoints.length;
-
-      offsetX = cx - tcx;
-      offsetY = cy - tcy;
+      offsetX = W * 0.5; // Center text horizontally on screen
+      offsetY = (H * 0.5) - tcy; // Align text center with anchor point height
     }
 
     for (let i = 0; i <= SEGS; i++) {
@@ -212,8 +206,8 @@
         const nodeRatio = tIdx / TEXT_SEGS;
         const nodeStrength = Math.max(0, Math.min(1, (morphProgress - nodeRatio) * 8)); // transition window
 
-        n.x += (tx - n.x) * 0.25 * nodeStrength;
-        n.y += (ty - n.y) * 0.25 * nodeStrength;
+        n.x += (tx - n.x) * 0.5 * nodeStrength;
+        n.y += (ty - n.y) * 0.5 * nodeStrength;
       }
 
       const dx = n.x - mouse.x, dy = n.y - mouse.y;
