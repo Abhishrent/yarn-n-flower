@@ -1,3 +1,12 @@
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+</style>
 <div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:10px;">
   <input id="txt" type="text" value="yarn and flower" placeholder="Type something..."
     onkeypress="if(event.key==='Enter')updateTargetText()"
@@ -5,7 +14,7 @@
   <button onclick="updateTargetText()"
     style="padding:8px 20px;background:#4a4a4a;color:white;border:none;border-radius:25px;cursor:pointer;font-family:sans-serif;font-weight:500;">Morph</button>
 </div>
-<canvas id="c" style="display:block;width:100%;height:420px;background:#fdf9f5;cursor:crosshair;"></canvas>
+<canvas id="c" style="display:block;width:100%;height:100vh;background:#fdf9f5;cursor:crosshair;"></canvas>
 
 <script>
   const canvas = document.getElementById('c');
@@ -120,11 +129,9 @@
   function resize() {
     W = canvas.width = canvas.offsetWidth * window.devicePixelRatio;
     H = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
-    canvas.style.width = canvas.offsetWidth + 'px';
-    canvas.style.height = '420px';
     ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
     W = canvas.offsetWidth;
-    H = 420;
+    H = canvas.offsetHeight;
     initTextPath();
     initRope();
   }
