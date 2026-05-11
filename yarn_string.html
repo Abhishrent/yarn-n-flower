@@ -189,8 +189,19 @@
     mouse.x = nx;
     mouse.y = ny;
 
-    // First interaction: switch text (only after initial animation completes)
-    if (hasShownInitial && initialAnimationComplete && !hasInteracted && mouseVel > 2) {
+    // Check if cursor is touching the rope
+    let isTouchingRope = false;
+    for (let i = 0; i <= SEGS; i++) {
+      const dx = nodes[i].x - mouse.x;
+      const dy = nodes[i].y - mouse.y;
+      if (Math.hypot(dx, dy) < 80) {
+        isTouchingRope = true;
+        break;
+      }
+    }
+
+    // First interaction: switch text (only when cursor touches rope)
+    if (hasShownInitial && initialAnimationComplete && !hasInteracted && isTouchingRope) {
       switchToInteractionText();
     }
 
