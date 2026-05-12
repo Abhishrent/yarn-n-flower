@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { RopeCanvas } from './components/RopeCanvas';
 import { UIOverlay } from './components/UIOverlay';
 import { ScrollContainer } from './components/ScrollContainer';
+import { SCENE_MANIFEST } from './constants/sceneManifest';
 
 const INITIAL_TEXT = "welcome";
 const INTERACTION_TEXT = "yarn and flower";
@@ -60,8 +61,9 @@ function App() {
         scrollProgress={scrollProgress}
         hasInteracted={hasInteracted}
         onHoverRope={handleHoverRope}
+        sceneManifest={SCENE_MANIFEST}
       />
-      <ScrollContainer />
+      <ScrollContainer sceneCount={SCENE_MANIFEST.length} />
     </div>
   );
 }

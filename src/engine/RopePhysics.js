@@ -14,6 +14,7 @@ export class RopePhysics {
     this.mouse = { x: -9999, y: -9999 };
     this.targetPoints = [];
     this.textTotalLen = 0;
+    this.targetPosition = { x: 0.5, y: 0.5 };
     
     this.morphProgress = 0;
     this.isFlicked = false;
@@ -71,9 +72,10 @@ export class RopePhysics {
     return false;
   }
 
-  setTargets(points, len) {
+  setTargets(points, len, position) {
     this.targetPoints = points || [];
     this.textTotalLen = len || 0;
+    if (position) this.targetPosition = position;
   }
 
   setFlicked(value) {
@@ -105,8 +107,8 @@ export class RopePhysics {
       for (let p of this.targetPoints) { tcy += p.y; }
       tcy /= this.targetPoints.length;
 
-      offsetX = this.W * 0.5; 
-      offsetY = (this.H * 0.5) - tcy; 
+      offsetX = this.W * this.targetPosition.x; 
+      offsetY = (this.H * this.targetPosition.y) - tcy; 
     }
 
     for (let i = 0; i <= this.SEGS; i++) {

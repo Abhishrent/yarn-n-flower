@@ -1,13 +1,20 @@
 import React from 'react';
 
-export function ScrollContainer() {
+/**
+ * Invisible scroll spacer — height scales with the number of scenes
+ * so each morph transition gets adequate scroll distance.
+ */
+export function ScrollContainer({ sceneCount = 1 }) {
+  // Each scene transition gets ~200vh of scroll room, plus 100vh base
+  const height = `${100 + sceneCount * 200}vh`;
+
   return (
     <div style={{
-      height: '300vh',
+      height,
       width: '100%',
       position: 'relative',
-      zIndex: 1, // Above canvas to allow scrolling, but pointer-events handle interactions
-      pointerEvents: 'none' // Allow canvas underneath to get mouse events if needed
+      zIndex: 1,
+      pointerEvents: 'none'
     }}>
     </div>
   );

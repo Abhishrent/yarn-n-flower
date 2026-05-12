@@ -1,5 +1,4 @@
 import { GLYPHS } from '../constants/glyphs.js';
-import { FLOWER_SVG } from '../constants/artwork.js';
 
 const PATH_TOKEN_RE = /([a-zA-Z])|(-?\d*\.?\d+(?:e[-+]?\d+)?)/g;
 const MIN_CURVE_STEPS = 6;
@@ -9,17 +8,17 @@ const CURVE_STEP_PX = 4;
 export const MorphTargetGenerator = {
   cache: new Map(),
 
-  cacheKey(type, content, W, H) {
-    return `${type}|${content}|${W}|${H}`;
+  cacheKey(type, content, W, H, scale) {
+    return `${type}|${content}|${W}|${H}|${scale}`;
   },
 
-  getCachedTarget(type, content, W, H) {
-    return this.cache.get(this.cacheKey(type, content, W, H));
+  getCachedTarget(type, content, W, H, scale = 1.0) {
+    return this.cache.get(this.cacheKey(type, content, W, H, scale));
   },
 
-  generate(type, content, TEXT_SEGS, W, H) {
+  generate(type, content, TEXT_SEGS, W, H, scale = 1.0) {
     // Check cache first
-    const cached = this.getCachedTarget(type, content, W, H);
+    const cached = this.getCachedTarget(type, content, W, H, scale);
     if (cached) return cached;
 
     const flipY = type === 'text' ? -1 : 1;
@@ -204,12 +203,12 @@ export const MorphTargetGenerator = {
       appendGlyphPath(content, 0);
     }
 
-    const result = this.computeTextPathFromRaw(rawPath, content, TEXT_SEGS, W, H);
-    this.cache.set(this.cacheKey(type, content, W, H), result);
+    const result = this.computeTextPathFromRaw(rawPath, TEXT_SEGS, W, H, scale);
+    this.cache.set(this.cacheKey(type, content, W, H, scale), result);
     return result;
   },
 
-  computeTextPathFromRaw(rawPath, content, TEXT_SEGS, W, H) {
+  computeTextPathFromRaw(rawPath, TEXT_SEGS, W, H, scaleFactor = 1.0) {
     if (rawPath.length === 0) return { targetPoints: [], textTotalLen: 0 };
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -223,16 +222,8 @@ export const MorphTargetGenerator = {
     const textW = maxX - minX;
     const textH = maxY - minY;
     
-    let scaleByW = (W * 0.72) / (textW || 1);
-    let scaleByH = (H * 0.55) / (textH || 1);
-    
-    if (content === "welcome") {
-      scaleByW *= 0.68;
-      scaleByH *= 0.68;
-    } else if (content === FLOWER_SVG) {
-      scaleByW *= 0.8;
-      scaleByH *= 0.8;
-    }
+    const scaleByW = (W * 0.72) / (textW || 1) * scaleFactor;
+    const scaleByH = (H * 0.55) / (textH || 1) * scaleFactor;
 
     const scale = Math.min(scaleByW, scaleByH);
     const finalW = textW * scale;
