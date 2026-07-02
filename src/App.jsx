@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RopeCanvas } from './components/RopeCanvas';
-import { UIOverlay } from './components/UIOverlay';
+
 import { ScrollContainer } from './components/ScrollContainer';
 import { Navbar } from './components/Navbar';
 import { ShopSection } from './components/ShopSection';
@@ -17,10 +17,11 @@ const INTERACTION_TEXT = "yarn and flower";
 
 function AppInner() {
   const [targetText, setTargetText]     = useState(INITIAL_TEXT);
-  const [inputValue, setInputValue]     = useState("");
+
   const [scrollProgress, setScrollProgress] = useState(0);
   const [hasInteracted, setHasInteracted]   = useState(false);
   const [cartOpen, setCartOpen]             = useState(false);
+  const [inShopRegion, setInShopRegion]     = useState(false);
 
   // Track whether the shop section is visible (below the canvas viewport)
   const shopRef = useRef(null);
@@ -46,6 +47,17 @@ function AppInner() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasInteracted]);
 
+  // Hide the CTA when the shop section enters the viewport
+  useEffect(() => {
+    if (!shopRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInShopRegion(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(shopRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const handleHoverRope = () => {
     if (!hasInteracted) {
       setHasInteracted(true);
@@ -53,14 +65,7 @@ function AppInner() {
     }
   };
 
-  const handleMorph = () => {
-    if (inputValue.trim()) {
-      setTargetText(inputValue.toLowerCase());
-      setHasInteracted(true);
-      setScrollProgress(0);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+
 
   return (
     <div id="app-root">
@@ -140,9 +145,10 @@ function AppInner() {
               fontWeight: 600,
               letterSpacing: '0.02em',
               boxShadow: '0 6px 24px rgba(201,124,80,0.4)',
-              opacity: hasInteracted ? 1 : 0,
-              transform: hasInteracted ? 'translateY(0)' : 'translateY(16px)',
-              transition: 'opacity 0.6s 0.3s ease, transform 0.6s 0.3s ease, box-shadow 0.25s',
+              opacity: hasInteracted && !inShopRegion ? 1 : 0,
+              transform: hasInteracted && !inShopRegion ? 'translateY(0)' : 'translateY(16px)',
+              pointerEvents: hasInteracted && !inShopRegion ? 'auto' : 'none',
+              transition: 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s',
             }}
             onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 10px 32px rgba(201,124,80,0.55)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
             onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 6px 24px rgba(201,124,80,0.4)'; e.currentTarget.style.transform = 'translateY(0)'; }}
@@ -167,12 +173,7 @@ function AppInner() {
       {/* Footer */}
       <Footer />
 
-      {/* Floating yarn-morph input at bottom of hero */}
-      <UIOverlay
-        inputValue={inputValue}
-        setInputValue={setInputValue}
-        onMorph={handleMorph}
-      />
+
 
       {/* Cart drawer */}
       <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
