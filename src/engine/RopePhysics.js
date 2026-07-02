@@ -167,16 +167,12 @@ export class RopePhysics {
     this.ctx.clearRect(0, 0, this.W, this.H);
     if (this.nodes.length === 0) return;
 
-    // Build gradient from left to right across canvas
+    // Fixed red rope color
     const grad = this.ctx.createLinearGradient(0, 0, this.W, 0);
-    const mp = this.morphProgress; // 0..1
-    // Terracotta → dusty rose → terracotta: cycles as morphProgress grows
-    const r1 = Math.round(201 + (212 - 201) * mp);
-    const g1 = Math.round(124 + (165 - 124) * mp);
-    const b1 = Math.round(80  + (165 - 80) * mp);
-    grad.addColorStop(0,   `rgb(${r1},${g1},${b1})`);
-    grad.addColorStop(0.5, `rgb(${Math.round(r1 * 0.85)},${Math.round(g1 * 0.75)},${Math.round(b1 * 0.75)})`);
-    grad.addColorStop(1,   `rgb(${r1},${g1},${b1})`);
+    const mp = this.morphProgress; // still used for glow intensity
+    grad.addColorStop(0,   'rgb(200, 30, 30)');
+    grad.addColorStop(0.5, 'rgb(160, 20, 20)');
+    grad.addColorStop(1,   'rgb(200, 30, 30)');
 
     this.ctx.beginPath();
     this.ctx.moveTo(this.nodes[0].x, this.nodes[0].y);
@@ -188,7 +184,7 @@ export class RopePhysics {
     this.ctx.lineTo(this.nodes[this.SEGS].x, this.nodes[this.SEGS].y);
 
     // Glow pass (wider, semi-transparent)
-    this.ctx.shadowColor = `rgba(201, 124, 80, ${0.15 + mp * 0.2})`;
+    this.ctx.shadowColor = `rgba(200, 30, 30, ${0.15 + mp * 0.2})`;
     this.ctx.shadowBlur = 8 + mp * 12;
     this.ctx.strokeStyle = grad;
     this.ctx.lineWidth = 2.4;

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useCart } from '../context/CartContext';
 
-export function Navbar({ onCartOpen }) {
-  const { itemCount } = useCart();
+export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [visible, setVisible] = useState(true);
   const lastY = React.useRef(0);
@@ -85,43 +83,7 @@ export function Navbar({ onCartOpen }) {
         ))}
       </div>
 
-      {/* Cart button */}
-      <button
-        id="cart-btn"
-        onClick={onCartOpen}
-        aria-label={`Open cart, ${itemCount} items`}
-        style={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          background: itemCount > 0 ? 'var(--terracotta)' : 'var(--cream-dark)',
-          border: 'none',
-          borderRadius: '40px',
-          padding: '8px 18px 8px 14px',
-          cursor: 'pointer',
-          transition: 'all 0.3s var(--transition-spring)',
-          boxShadow: itemCount > 0 ? '0 4px 16px rgba(201,124,80,0.35)' : 'none',
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.transform = 'scale(1.04)';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.transform = 'scale(1)';
-        }}
-      >
-        <span style={{ fontSize: '18px', lineHeight: 1 }}>🛍</span>
-        <span style={{
-          fontFamily: 'var(--font-body)',
-          fontSize: '13px',
-          fontWeight: 600,
-          color: itemCount > 0 ? 'white' : 'var(--charcoal)',
-          minWidth: '16px',
-          transition: 'color 0.3s',
-        }}>
-          {itemCount > 0 ? itemCount : 'Cart'}
-        </span>
-      </button>
+      <div aria-hidden="true" style={{ width: '120px', flexShrink: 0 }} />
     </nav>
   );
 }
