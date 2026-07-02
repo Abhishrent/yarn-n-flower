@@ -87,17 +87,17 @@ function TornEdge({ revealProgress }) {
           </filter>
         </defs>
 
-        {/* The torn-paper cream fill */}
+        {/* The torn-paper fill */}
         <path
           d={tearPath}
-          fill="var(--cream)"
+          fill="var(--rose-light)"
           filter="url(#tear-shadow)"
         />
 
         {/* Subtle fiber texture overlay on the paper edge */}
         <path
           d={tearPath}
-          fill="rgba(245,237,227,0.5)"
+          fill="rgba(240,214,214,0.5)"
           filter="url(#paper-texture)"
           opacity="0.4"
         />
@@ -144,7 +144,7 @@ export function ShopSection({ revealProgress = 1 }) {
       style={{
         position: 'relative',
         zIndex: 2,
-        background: 'var(--cream)',
+        background: 'var(--rose-light)',
         paddingBottom: '80px',
         paddingTop: '8px', // compensates for the torn edge overlap
       }}

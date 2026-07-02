@@ -235,7 +235,7 @@ export function SectionTransition() {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(180deg, rgba(253,249,245,0) 0%, var(--cream) 100%)',
+          background: 'linear-gradient(180deg, rgba(253,249,245,0) 0%, var(--rose-light) 100%)',
           zIndex: 2,
           pointerEvents: 'none',
         }}
