@@ -1,4 +1,23 @@
-export const products = [
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  originalPrice: number | null;
+  emoji: string;
+  color: string;
+  description: string;
+  tags: string[];
+  badge: string | null;
+}
+
+export interface Category {
+  id: string;
+  label: string;
+  emoji: string;
+}
+
+export const products: Product[] = [
   // ── Flowers ──────────────────────────────────────────────
   {
     id: 'fl-001',
@@ -200,7 +219,7 @@ export const products = [
   },
 ];
 
-export const categories = [
+export const categories: Category[] = [
   { id: 'all',         label: 'All Items',    emoji: '✨' },
   { id: 'flowers',     label: 'Flowers',      emoji: '🌸' },
   { id: 'bags',        label: 'Bags',         emoji: '👜' },

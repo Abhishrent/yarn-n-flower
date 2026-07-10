@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { RopePhysics } from '../engine/RopePhysics';
 import { MorphTargetGenerator } from '../engine/MorphTargetGenerator';
 import { useScrollScene } from '../hooks/useScrollScene';
@@ -9,16 +9,24 @@ const START_IDX = 40;
 const INITIAL_TEXT = "welcome";
 const INITIAL_SCALE = 0.68;
 
+export interface RopeCanvasProps {
+  targetText: string;
+  scrollProgress: number;
+  hasInteracted: boolean;
+  onHoverRope: () => void;
+  sceneManifest?: any[];
+}
+
 export function RopeCanvas({ 
   targetText, 
   scrollProgress, 
   hasInteracted,
   onHoverRope,
   sceneManifest = [],
-}) {
-  const canvasRef = useRef(null);
-  const engineRef = useRef(null);
-  const frameRef = useRef(null);
+}: RopeCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<RopePhysics | null>(null);
+  const frameRef = useRef<number | null>(null);
 
   // Build the full morph chain: [text target, ...manifest entries]
   // The text target is always first; scrolling progresses through the rest.
@@ -62,7 +70,7 @@ export function RopeCanvas({
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    const handleMouseMove = (e) => {
+    const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       engine.setMouse(e.clientX - rect.left, e.clientY - rect.top);
       
@@ -88,7 +96,9 @@ export function RopeCanvas({
       window.removeEventListener('resize', handleResize);
       canvas.removeEventListener('mousemove', handleMouseMove);
       canvas.removeEventListener('mouseleave', handleMouseLeave);
-      cancelAnimationFrame(frameRef.current);
+      if (frameRef.current !== null) {
+        cancelAnimationFrame(frameRef.current);
+      }
     };
   }, []); // Run only once
 
@@ -108,7 +118,7 @@ export function RopeCanvas({
         engine.setMorphProgress(1); // Lock for scroll interpolation
         
         // Interpolate points between the two active targets
-        const interpolatedPoints = [];
+        const interpolatedPoints: {x: number, y: number}[] = [];
         for (let i = 0; i <= TEXT_SEGS; i++) {
           const p1 = target1.targetPoints[i];
           const p2 = target2.targetPoints[i];
@@ -150,7 +160,7 @@ export function RopeCanvas({
         position: 'fixed',
         top: 0,
         left: 0,
-        background: '#fdf9f5',
+        background: 'transparent',
         cursor: 'crosshair',
         zIndex: 0
       }} 

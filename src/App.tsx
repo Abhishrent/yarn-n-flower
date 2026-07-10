@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { RopeCanvas } from './components/RopeCanvas';
+import { WatercolorBlobs } from './components/WatercolorBlobs';
 import { Navbar } from './components/Navbar';
 import { ShopSection } from './components/ShopSection';
 import { CartDrawer } from './components/CartDrawer';
@@ -7,7 +8,6 @@ import { Footer } from './components/Footer';
 import { CartProvider } from './context/CartContext';
 import { useCart } from './context/CartContext';
 import { SCENE_MANIFEST } from './constants/sceneManifest';
-import './App.css';
 
 const INITIAL_TEXT = "welcome";
 const INTERACTION_TEXT = "yarn and flower";
@@ -15,48 +15,58 @@ const INTERACTION_TEXT = "yarn and flower";
 const REVEAL_VH = 1.2;
 
 function AppInner() {
-  const [targetText, setTargetText]     = useState(INITIAL_TEXT);
+  const [targetText, setTargetText]         = useState(INITIAL_TEXT);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [revealProgress, setRevealProgress] = useState(0); // 0=hidden, 1=fully up
   const [hasInteracted, setHasInteracted]   = useState(false);
-  const [showScrollHint, setShowScrollHint]  = useState(false);
+  const [showScrollHint, setShowScrollHint] = useState(false);
   const [cartOpen, setCartOpen]             = useState(false);
   const [inShopRegion, setInShopRegion]     = useState(false);
-  const shopRef = useRef(null);
-  const { itemCount } = useCart();
+  const shopRef        = useRef<HTMLDivElement | null>(null);
+  const hasInteractedRef = useRef(false); // shadow ref so scroll handler avoids stale closure
+  const rafScrollRef   = useRef<number | null>(null);
+  const { itemCount }  = useCart();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowScrollHint(true), 1200);
+    const timer = window.setTimeout(() => setShowScrollHint(true), 3500);
     return () => window.clearTimeout(timer);
   }, []);
 
+  // RAF-throttled scroll: only one state flush per animation frame
   useEffect(() => {
-    const handleScroll = () => {
-      if (!hasInteracted) {
-        setHasInteracted(true);
-        setTargetText(INTERACTION_TEXT);
-      }
+    const onScroll = () => {
+      if (rafScrollRef.current !== null) return; // already queued
+      rafScrollRef.current = requestAnimationFrame(() => {
+        rafScrollRef.current = null;
 
-      const scrollY = window.scrollY;
-      const vh = window.innerHeight;
-      const maxMorphScroll = vh * SCENE_MANIFEST.length * 2;
+        if (!hasInteractedRef.current) {
+          hasInteractedRef.current = true;
+          setHasInteracted(true);
+          setTargetText(INTERACTION_TEXT);
+        }
 
-      // morph progress (0→1)
-      if (maxMorphScroll > 0) {
-        const sp = Math.min(1, Math.max(0, scrollY / maxMorphScroll));
-        setScrollProgress(sp);
-      }
+        const scrollY = window.scrollY;
+        const vh      = window.innerHeight;
+        const maxMorphScroll = vh * SCENE_MANIFEST.length * 2;
 
-      // reveal progress: starts after morph zone, over REVEAL_VH viewports
-      const revealStart = maxMorphScroll;
-      const revealEnd   = revealStart + vh * REVEAL_VH;
-      const rp = Math.min(1, Math.max(0, (scrollY - revealStart) / (revealEnd - revealStart)));
-      setRevealProgress(rp);
+        if (maxMorphScroll > 0) {
+          const sp = Math.min(1, Math.max(0, scrollY / maxMorphScroll));
+          setScrollProgress(sp);
+        }
+
+        const revealStart = maxMorphScroll;
+        const revealEnd   = revealStart + vh * REVEAL_VH;
+        const rp = Math.min(1, Math.max(0, (scrollY - revealStart) / (revealEnd - revealStart)));
+        setRevealProgress(rp);
+      });
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [hasInteracted]);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafScrollRef.current !== null) cancelAnimationFrame(rafScrollRef.current);
+    };
+  }, []); // no dependency on hasInteracted — use ref instead
 
   useEffect(() => {
     if (!shopRef.current) return;
@@ -68,12 +78,17 @@ function AppInner() {
     return () => observer.disconnect();
   }, []);
 
-  const handleHoverRope = () => {
-    if (!hasInteracted) {
+  // Stable callback — only created once
+  const handleHoverRope = useCallback(() => {
+    if (!hasInteractedRef.current) {
+      hasInteractedRef.current = true;
       setHasInteracted(true);
       setTargetText(INTERACTION_TEXT);
     }
-  };
+  }, []);
+
+  const openCart  = useCallback(() => setCartOpen(true), []);
+  const closeCart = useCallback(() => setCartOpen(false), []);
 
   // Eased reveal (ease-out cubic)
   const eased = 1 - Math.pow(1 - revealProgress, 3);
@@ -86,7 +101,7 @@ function AppInner() {
       {inShopRegion && (
         <button
           id="cart-btn"
-          onClick={() => setCartOpen(true)}
+          onClick={openCart}
           aria-label={`Open cart, ${itemCount} items`}
           style={{
             position: 'fixed',
@@ -127,6 +142,7 @@ function AppInner() {
 
       {/* Hero — fixed canvas + scroll spacer */}
       <div style={{ position: 'relative' }}>
+        <WatercolorBlobs />
         <RopeCanvas
           targetText={targetText}
           scrollProgress={scrollProgress}
@@ -176,31 +192,40 @@ function AppInner() {
           <a
             href="#shop"
             style={{
-              pointerEvents: 'auto',
+              pointerEvents: hasInteracted && !inShopRegion ? 'auto' : 'none',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '10px',
-              marginTop: '12px',
-              padding: '14px 32px',
-              background: 'var(--terracotta)',
-              color: 'white',
+              justifyContent: 'center',
+              marginTop: '24px',
+              padding: '18px 56px',
+              background: 'rgba(255, 255, 255, 0.2)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              color: 'var(--ink)',
               textDecoration: 'none',
-              borderRadius: '50px',
-              fontFamily: 'var(--font-body)',
-              fontSize: '14px',
-              fontWeight: 600,
-              letterSpacing: '0.02em',
-              boxShadow: '0 6px 24px rgba(201,124,80,0.4)',
+              borderRadius: '100px',
+              fontFamily: 'var(--font-display)',
+              fontStyle: 'italic',
+              fontSize: '24px',
+              fontWeight: 500,
+              letterSpacing: '0.04em',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.5)',
               opacity: hasInteracted && !inShopRegion ? 1 : 0,
-              transform: hasInteracted && !inShopRegion ? 'translateY(0)' : 'translateY(16px)',
-              pointerEvents: hasInteracted && !inShopRegion ? 'auto' : 'none',
-              transition: 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s',
+              transform: hasInteracted && !inShopRegion ? 'translateY(0)' : 'translateY(24px)',
+              transition: 'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
             }}
-            onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 10px 32px rgba(201,124,80,0.55)'; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.boxShadow = '0 6px 24px rgba(201,124,80,0.4)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={e => { 
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.3)';
+              e.currentTarget.style.boxShadow = '0 12px 48px rgba(0, 0, 0, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.8)'; 
+              e.currentTarget.style.transform = 'translateY(-6px) scale(1.05)'; 
+            }}
+            onMouseLeave={e => { 
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
+              e.currentTarget.style.boxShadow = '0 8px 32px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.5)'; 
+              e.currentTarget.style.transform = 'translateY(0) scale(1)'; 
+            }}
           >
-            <span>Shop the Collection</span>
-            <span style={{ fontSize: '16px' }}>🌸</span>
+            Shop
           </a>
         </div>
 
@@ -226,11 +251,11 @@ function AppInner() {
           willChange: 'transform, filter',
         }}
       >
-        <ShopSection revealProgress={eased} />
+        <ShopSection />
         <Footer />
       </div>
 
-      <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
+      <CartDrawer isOpen={cartOpen} onClose={closeCart} />
 
       <style>{`
         @keyframes pulse {

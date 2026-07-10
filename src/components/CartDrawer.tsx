@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
 
-export function CartDrawer({ isOpen, onClose }) {
+export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { cart, removeItem, updateQty, subtotal, clearCart } = useCart();
-  const [checkoutClicked, setCheckoutClicked] = React.useState(false);
+  const [checkoutClicked, setCheckoutClicked] = useState(false);
 
   // Prevent body scroll when open
   useEffect(() => {

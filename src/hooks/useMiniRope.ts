@@ -1,4 +1,22 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, RefObject } from 'react';
+
+export interface RopeNode {
+  x: number;
+  y: number;
+  ox: number;
+  oy: number;
+}
+
+export interface UseMiniRopeProps {
+  startX: number;
+  startY: number;
+  length: number;
+  segments?: number;
+  eventAreaRef: RefObject<HTMLElement | null>;
+  svgRef: RefObject<SVGSVGElement | null>;
+  pathRef: RefObject<SVGPathElement | null>;
+  tagRef: RefObject<HTMLElement | null>;
+}
 
 /**
  * useMiniRope — Verlet-physics mini rope with dangling tag.
@@ -19,15 +37,15 @@ export function useMiniRope({
   svgRef,         // the <svg> element — coordinate space for the rope path
   pathRef,        // <path> inside the SVG
   tagRef,         // price tag DOM element
-}) {
-  const nodesRef  = useRef([]);
-  const rafRef    = useRef(null);
+}: UseMiniRopeProps) {
+  const nodesRef  = useRef<RopeNode[]>([]);
+  const rafRef    = useRef<number | null>(null);
   const mouseRef  = useRef({ x: -9999, y: -9999 });
   const segLen    = length / segments;
 
   // ── Init nodes ────────────────────────────────────────────
   useEffect(() => {
-    const nodes = [];
+    const nodes: RopeNode[] = [];
     for (let i = 0; i <= segments; i++) {
       const y = startY + i * segLen;
       nodes.push({ x: startX, y, ox: startX, oy: y });
@@ -42,7 +60,7 @@ export function useMiniRope({
     if (!card || !svg) return;
 
     // Remap page coords → SVG local coords
-    const setMouse = (cx, cy) => {
+    const setMouse = (cx: number, cy: number) => {
       const rect = svg.getBoundingClientRect();
       mouseRef.current = {
         x: (cx - rect.left) * (svg.viewBox.baseVal.width  / rect.width),
@@ -50,7 +68,7 @@ export function useMiniRope({
       };
     };
 
-    const onMove  = (e) => setMouse(e.clientX, e.clientY);
+    const onMove  = (e: MouseEvent) => setMouse(e.clientX, e.clientY);
     const onLeave = ()  => { mouseRef.current = { x: -9999, y: -9999 }; };
 
     card.addEventListener('mousemove', onMove);
@@ -147,7 +165,9 @@ export function useMiniRope({
     return () => {
       card.removeEventListener('mousemove', onMove);
       card.removeEventListener('mouseleave', onLeave);
-      cancelAnimationFrame(rafRef.current);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
     };
   }, [startX, startY, segLen, segments, eventAreaRef, svgRef, pathRef, tagRef]);
 }

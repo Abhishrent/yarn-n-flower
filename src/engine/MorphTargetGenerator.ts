@@ -6,26 +6,26 @@ const MAX_CURVE_STEPS = 128;
 const CURVE_STEP_PX = 4;
 
 export const MorphTargetGenerator = {
-  cache: new Map(),
+  cache: new Map<string, any>(),
 
-  cacheKey(type, content, W, H, scale) {
+  cacheKey(type: string, content: string, W: number, H: number, scale: number) {
     return `${type}|${content}|${W}|${H}|${scale}`;
   },
 
-  getCachedTarget(type, content, W, H, scale = 1.0) {
+  getCachedTarget(type: string, content: string, W: number, H: number, scale = 1.0) {
     return this.cache.get(this.cacheKey(type, content, W, H, scale));
   },
 
-  generate(type, content, TEXT_SEGS, W, H, scale = 1.0) {
+  generate(type: string, content: string, TEXT_SEGS: number, W: number, H: number, scale = 1.0) {
     // Check cache first
     const cached = this.getCachedTarget(type, content, W, H, scale);
     if (cached) return cached;
 
     const flipY = type === 'text' ? -1 : 1;
-    const rawPath = [];
+    const rawPath: { x: number; y: number }[] = [];
     let currentX = 0;
 
-    function pushPoint(x, y) {
+    function pushPoint(x: number, y: number) {
       if (rawPath.length > 0) {
         const last = rawPath[rawPath.length - 1];
         if (last.x === x && last.y === y) return;
@@ -33,7 +33,7 @@ export const MorphTargetGenerator = {
       rawPath.push({ x, y });
     }
 
-    function sampleLine(x1, y1, x2, y2) {
+    function sampleLine(x1: number, y1: number, x2: number, y2: number) {
       const dx = x2 - x1, dy = y2 - y1;
       const d = Math.hypot(dx, dy);
       const steps = Math.max(MIN_CURVE_STEPS, Math.min(MAX_CURVE_STEPS, Math.ceil(d / CURVE_STEP_PX)));
@@ -42,7 +42,7 @@ export const MorphTargetGenerator = {
       }
     }
 
-    function sampleQuad(x1, y1, cx, cy, x2, y2) {
+    function sampleQuad(x1: number, y1: number, cx: number, cy: number, x2: number, y2: number) {
       const d1 = Math.hypot(cx - x1, cy - y1);
       const d2 = Math.hypot(x2 - cx, y2 - cy);
       const steps = Math.max(MIN_CURVE_STEPS, Math.min(MAX_CURVE_STEPS, Math.ceil((d1 + d2) / CURVE_STEP_PX)));
@@ -55,7 +55,7 @@ export const MorphTargetGenerator = {
       }
     }
 
-    function sampleCubic(x1, y1, c1x, c1y, c2x, c2y, x2, y2) {
+    function sampleCubic(x1: number, y1: number, c1x: number, c1y: number, c2x: number, c2y: number, x2: number, y2: number) {
       const d1 = Math.hypot(c1x - x1, c1y - y1);
       const d2 = Math.hypot(c2x - c1x, c2y - c1y);
       const d3 = Math.hypot(x2 - c2x, y2 - c2y);
@@ -69,8 +69,8 @@ export const MorphTargetGenerator = {
       }
     }
 
-    function appendGlyphPath(d, xOffset) {
-      const tokens = [];
+    function appendGlyphPath(d: string, xOffset: number) {
+      const tokens: (string | number)[] = [];
       d.replace(PATH_TOKEN_RE, (_, cmd, num) => {
         tokens.push(cmd ?? parseFloat(num));
         return '';
@@ -78,10 +78,10 @@ export const MorphTargetGenerator = {
 
       let i = 0, cmd = 'M';
       let cx = 0, cy = 0, sx = 0, sy = 0;
-      let lastC2x = null, lastC2y = null, lastQ1x = null, lastQ1y = null;
+      let lastC2x: number | null = null, lastC2y: number | null = null, lastQ1x: number | null = null, lastQ1y: number | null = null;
 
       function nextIsNum() { return i < tokens.length && typeof tokens[i] === 'number'; }
-      function readNum() { return tokens[i++]; }
+      function readNum(): number { return tokens[i++] as number; }
 
       while (i < tokens.length) {
         const t = tokens[i++];
@@ -191,7 +191,7 @@ export const MorphTargetGenerator = {
 
     if (type === 'text') {
       for (const char of content) {
-        const glyph = GLYPHS[char] || GLYPHS[char.toLowerCase()] || GLYPHS[' '];
+        const glyph = (GLYPHS as any)[char] || (GLYPHS as any)[char.toLowerCase()] || (GLYPHS as any)[' '];
         if (glyph) {
           if (glyph.d) appendGlyphPath(glyph.d, currentX);
           currentX += glyph.adv || 0;
@@ -208,7 +208,7 @@ export const MorphTargetGenerator = {
     return result;
   },
 
-  computeTextPathFromRaw(rawPath, TEXT_SEGS, W, H, scaleFactor = 1.0) {
+  computeTextPathFromRaw(rawPath: { x: number; y: number }[], TEXT_SEGS: number, W: number, H: number, scaleFactor = 1.0) {
     if (rawPath.length === 0) return { targetPoints: [], textTotalLen: 0 };
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -233,7 +233,7 @@ export const MorphTargetGenerator = {
       y: (p.y - minY) * scale - (textH * scale / 2)
     }));
 
-    let targetPoints = [];
+    let targetPoints: { x: number; y: number }[] = [];
     let textTotalLen = 0;
     const cumulativeDists = [0];
 

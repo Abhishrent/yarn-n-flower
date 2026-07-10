@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { ProductCard } from './ProductCard';
 import { products, categories } from '../data/products';
 
@@ -9,105 +9,13 @@ const SORT_OPTIONS = [
   { value: 'name',       label: 'Name A–Z' },
 ];
 
-/* ─────────────────────────────────────────────────────────
-   TornEdge — the showpiece torn-paper / fabric top edge
-   ───────────────────────────────────────────────────────── */
-function TornEdge({ revealProgress }) {
-  // Deterministic jagged rip path — looks hand-torn
-  const tearPath = `
-    M0,80 
-    L0,52 C18,48 22,62 38,55 C54,48 58,38 72,44 C86,50 88,34 104,38 
-    C120,42 118,28 136,32 C154,36 158,22 172,26 C186,30 188,18 204,20 
-    C220,22 222,36 238,30 C254,24 256,42 272,36 C288,30 290,46 308,40 
-    C326,34 330,50 348,44 C366,38 368,56 386,50 C404,44 406,28 422,34 
-    C438,40 440,24 458,28 C476,32 480,48 498,42 C516,36 518,52 536,46 
-    C554,40 556,56 574,50 C592,44 594,32 610,36 C626,40 628,58 644,52 
-    C660,46 662,30 680,34 C698,38 700,54 718,48 C736,42 738,26 756,30 
-    C774,34 776,50 792,44 C808,38 810,22 828,28 C846,34 848,50 866,44 
-    C884,38 886,54 904,48 C922,42 926,28 944,34 C962,40 964,56 982,50 
-    C1000,44 1002,30 1020,36 C1038,42 1040,58 1058,52 C1076,46 1078,32 1096,38 
-    C1114,44 1116,60 1134,54 C1152,48 1154,34 1172,40 C1190,46 1192,62 1210,56 
-    C1228,50 1232,36 1250,42 C1268,48 1270,64 1290,58 C1310,52 1314,38 1332,44 
-    C1350,50 1352,66 1370,60 C1388,54 1392,40 1410,46 C1428,52 1430,68 1440,62
-    L1440,80 Z
-  `;
+const PARCHMENT_COLOR = '#f4eadd';
+const TEXTURE_DATA_URI = "data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E";
+const PARCHMENT_TEXTURE = `url("${TEXTURE_DATA_URI}")`;
 
-  const glowOpacity = Math.min(1, revealProgress * 2);
 
-  return (
-    <div style={{
-      position: 'absolute',
-      top: '-79px',
-      left: 0,
-      width: '100%',
-      height: '80px',
-      pointerEvents: 'none',
-      zIndex: 5,
-      overflow: 'visible',
-    }}>
-      {/* Warm terracotta bloom behind the tear */}
-      <div style={{
-        position: 'absolute',
-        bottom: 0,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: `${600 + revealProgress * 600}px`,
-        height: '120px',
-        background: 'radial-gradient(ellipse at center bottom, rgba(201,124,80,0.22) 0%, rgba(212,165,165,0.10) 45%, transparent 70%)',
-        opacity: glowOpacity,
-        transition: 'none',
-        pointerEvents: 'none',
-      }} />
 
-      <svg
-        viewBox="0 0 1440 80"
-        preserveAspectRatio="none"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ display: 'block', width: '100%', height: '80px', overflow: 'visible' }}
-      >
-        <defs>
-          {/* Paper shadow along underside of tear */}
-          <filter id="tear-shadow" x="-5%" y="-50%" width="110%" height="200%">
-            <feDropShadow dx="0" dy="-6" stdDeviation="8" floodColor="rgba(40,28,20,0.28)" />
-          </filter>
-          {/* Thread glow */}
-          <filter id="thread-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          {/* Texture for paper feel */}
-          <filter id="paper-texture">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" result="noise" />
-            <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise" />
-            <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blend" />
-            <feComposite in="blend" in2="SourceGraphic" operator="in" />
-          </filter>
-        </defs>
-
-        {/* The torn-paper fill */}
-        <path
-          d={tearPath}
-          fill="var(--rose-light)"
-          filter="url(#tear-shadow)"
-        />
-
-        {/* Subtle fiber texture overlay on the paper edge */}
-        <path
-          d={tearPath}
-          fill="rgba(240,214,214,0.5)"
-          filter="url(#paper-texture)"
-          opacity="0.4"
-        />
-
-      </svg>
-    </div>
-  );
-}
-
-export function ShopSection({ revealProgress = 1 }) {
+export function ShopSection() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [sortBy, setSortBy] = useState('default');
   const [headerVisible, setHeaderVisible] = useState(false);
@@ -144,14 +52,12 @@ export function ShopSection({ revealProgress = 1 }) {
       style={{
         position: 'relative',
         zIndex: 2,
-        background: 'var(--rose-light)',
+        backgroundColor: PARCHMENT_COLOR,
+        backgroundImage: PARCHMENT_TEXTURE,
         paddingBottom: '80px',
-        paddingTop: '8px', // compensates for the torn edge overlap
+        paddingTop: '60px',
       }}
     >
-      {/* THE TORN EDGE — stitched right at the top of the section */}
-      <TornEdge revealProgress={revealProgress} />
-
       {/* Section header */}
       <div
         ref={headerRef}

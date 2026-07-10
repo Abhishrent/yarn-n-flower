@@ -10,7 +10,7 @@ import { useMemo } from 'react';
  * @param {number} scrollProgress - Normalized scroll position (0-1)
  * @returns {{ from, to, localProgress }}
  */
-export function useScrollScene(chain, scrollProgress) {
+export function useScrollScene(chain: any[], scrollProgress: number) {
   return useMemo(() => {
     if (!chain || chain.length === 0) {
       return { from: null, to: null, localProgress: 0 };

@@ -1,22 +1,23 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef, MouseEvent as ReactMouseEvent } from 'react';
 import { useCart } from '../context/CartContext';
 import { useMiniRope } from '../hooks/useMiniRope';
+import { Product } from '../data/products';
 
 const BADGE_COLORS = {
-  Bestseller: { bg: '#c97c50', color: 'white' },
-  New:        { bg: '#8fad8f', color: 'white' },
-  Sale:       { bg: '#d4a5a5', color: 'white' },
+  Bestseller: { bg: '#fee2e2', color: '#991b1b' },
+  New:        { bg: '#dbeafe', color: '#1e40af' },
+  Sale:       { bg: '#fef3c7', color: '#92400e' },
 };
 
-export function ProductCard({ product }) {
+export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const [added, setAdded]   = useState(false);
   const [hovered, setHovered] = useState(false);
 
-  const cardRef = useRef(null);
-  const svgRef  = useRef(null);
-  const pathRef = useRef(null);
-  const tagRef  = useRef(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const svgRef  = useRef<SVGSVGElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const tagRef  = useRef<HTMLDivElement>(null);
 
   // Rope anchor at SVG coord (30, 18) — tape sits at top:18px inside the container
   useMiniRope({
@@ -30,14 +31,14 @@ export function ProductCard({ product }) {
     tagRef,
   });
 
-  const handleAdd = (e) => {
+  const handleAdd = (e: ReactMouseEvent) => {
     e.stopPropagation();
     addItem(product);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };
 
-  const badge = product.badge ? BADGE_COLORS[product.badge] : null;
+  const badge = product.badge ? BADGE_COLORS[product.badge as keyof typeof BADGE_COLORS] : null;
 
   // Pseudo-random rotation based on ID
   const hash = product.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -294,32 +295,60 @@ export function ProductCard({ product }) {
             onClick={handleAdd}
             aria-label={`Add ${product.name} to cart`}
             style={{
-              background: added ? 'var(--sage)' : 'var(--charcoal)',
+              background: added 
+                ? 'var(--sage)' 
+                : 'linear-gradient(135deg, var(--charcoal) 0%, #2a221d 100%)',
               color: 'white',
               border: 'none',
-              borderRadius: '50%', // round icon button
-              width: '42px',
+              borderRadius: '24px', // pill shape
+              padding: '0 16px',
               height: '42px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '8px',
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
               cursor: 'pointer',
-              transition: 'all 0.3s var(--transition-spring)',
-              transform: added ? 'scale(1.1)' : 'scale(1)',
-              boxShadow: '0 4px 12px rgba(58,48,40,0.2)',
+              fontFamily: 'var(--font-display)',
+              fontSize: '13px',
+              fontWeight: 600,
+              letterSpacing: '0.03em',
+              textTransform: 'uppercase',
+              transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+              transform: added ? 'scale(1.05)' : 'scale(1)',
+              boxShadow: added
+                ? '0 6px 16px rgba(143, 173, 143, 0.4)'
+                : '0 4px 12px rgba(58,48,40,0.2), inset 0 1px 0 rgba(255,255,255,0.1)',
             }}
-            onMouseEnter={e => { if (!added) e.currentTarget.style.transform = 'scale(1.1) rotate(5deg)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1) rotate(0deg)'; }}
+            onMouseEnter={e => { 
+              if (!added) {
+                e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
+                e.currentTarget.style.boxShadow = '0 8px 20px rgba(58,48,40,0.25), inset 0 1px 0 rgba(255,255,255,0.15)';
+              } 
+            }}
+            onMouseLeave={e => { 
+              if (!added) {
+                e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(58,48,40,0.2), inset 0 1px 0 rgba(255,255,255,0.1)';
+              }
+            }}
             title="Add to Basket"
           >
             {added ? (
-              <span style={{ fontSize: '18px', fontWeight: 'bold' }}>✓</span>
+              <>
+                <span style={{ fontSize: '16px', fontWeight: 'bold' }}>✓</span>
+                <span>Added</span>
+              </>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <path d="M16 10a4 4 0 0 1-8 0"></path>
-              </svg>
+              <>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                <span>Add to Basket</span>
+              </>
             )}
           </button>
         </div>

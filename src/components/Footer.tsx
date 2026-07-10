@@ -1,4 +1,3 @@
-import React from 'react';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -116,8 +115,8 @@ export function Footer() {
                   textDecoration: 'none',
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={e => e.target.style.color = 'white'}
-                onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.6)'}
+                onMouseEnter={e => e.currentTarget.style.color = 'white'}
+                onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
                 >
                   {link}
                 </a>
@@ -147,8 +146,8 @@ export function Footer() {
                   textDecoration: 'none',
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={e => e.target.style.color = 'white'}
-                onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.6)'}
+                onMouseEnter={e => e.currentTarget.style.color = 'white'}
+                onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
                 >
                   {link}
                 </a>
@@ -217,8 +216,8 @@ export function Footer() {
               textDecoration: 'none',
               transition: 'color 0.2s',
             }}
-            onMouseEnter={e => e.target.style.color = 'rgba(255,255,255,0.7)'}
-            onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.35)'}
+            onMouseEnter={e => e.currentTarget.style.color = 'rgba(255,255,255,0.7)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'rgba(255,255,255,0.35)'}
             >{link}</a>
           ))}
         </div>

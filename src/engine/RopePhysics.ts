@@ -1,7 +1,45 @@
+export interface RopeNode {
+  x: number;
+  y: number;
+  ox: number;
+  oy: number;
+}
+
+export interface TargetPoint {
+  x: number;
+  y: number;
+}
+
+export interface TargetPosition {
+  x: number;
+  y: number;
+}
+
 export class RopePhysics {
-  constructor(canvas, SEGS, TEXT_SEGS, START_IDX) {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  SEGS: number;
+  TEXT_SEGS: number;
+  START_IDX: number;
+  
+  W: number;
+  H: number;
+  nodes: RopeNode[];
+  segLen: number;
+  
+  mouse: { x: number; y: number };
+  targetPoints: TargetPoint[];
+  textTotalLen: number;
+  targetPosition: TargetPosition;
+  
+  morphProgress: number;
+  isFlicked: boolean;
+  hasInteracted: boolean;
+  initialAnimationComplete: boolean;
+
+  constructor(canvas: HTMLCanvasElement, SEGS: number, TEXT_SEGS: number, START_IDX: number) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
     this.SEGS = SEGS;
     this.TEXT_SEGS = TEXT_SEGS;
     this.START_IDX = START_IDX;
@@ -22,7 +60,7 @@ export class RopePhysics {
     this.initialAnimationComplete = false;
   }
 
-  resize(w, h, pixelRatio) {
+  resize(w: number, h: number, pixelRatio: number) {
     this.canvas.width = w * pixelRatio;
     this.canvas.height = h * pixelRatio;
     this.ctx.scale(pixelRatio, pixelRatio);
@@ -58,7 +96,7 @@ export class RopePhysics {
     this.isFlicked = true;
   }
 
-  setMouse(x, y) {
+  setMouse(x: number, y: number) {
     this.mouse.x = x;
     this.mouse.y = y;
   }
@@ -72,21 +110,21 @@ export class RopePhysics {
     return false;
   }
 
-  setTargets(points, len, position) {
+  setTargets(points: TargetPoint[], len: number, position: TargetPosition) {
     this.targetPoints = points || [];
     this.textTotalLen = len || 0;
     if (position) this.targetPosition = position;
   }
 
-  setFlicked(value) {
+  setFlicked(value: boolean) {
     this.isFlicked = value;
   }
 
-  setMorphProgress(value) {
+  setMorphProgress(value: number) {
     this.morphProgress = value;
   }
 
-  setHasInteracted(value) {
+  setHasInteracted(value: boolean) {
     this.hasInteracted = value;
   }
 
