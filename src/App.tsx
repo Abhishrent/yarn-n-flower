@@ -54,9 +54,9 @@ function AppInner() {
           setScrollProgress(sp);
         }
 
-        // Shop reveals during the LAST morph interval
-        const revealStart = vh * (SCENE_MANIFEST.length - 1) * 2;
-        const revealEnd   = maxMorphScroll;
+        // Shop reveals after the morph interval is complete
+        const revealStart = maxMorphScroll;
+        const revealEnd   = revealStart + vh * REVEAL_VH;
         const rp = Math.min(1, Math.max(0, (scrollY - revealStart) / (revealEnd - revealStart)));
         setRevealProgress(rp);
       });
@@ -91,9 +91,7 @@ function AppInner() {
   const openCart  = useCallback(() => setCartOpen(true), []);
   const closeCart = useCallback(() => setCartOpen(false), []);
 
-  // Eased reveal (ease-out cubic)
-  const eased = 1 - Math.pow(1 - revealProgress, 3);
-  const shopTranslateY = (1 - eased) * 100; // vh units — starts at 100vh, lands at 0
+  const shopOpacity = revealProgress;
 
   return (
     <div id="app-root">
@@ -230,9 +228,9 @@ function AppInner() {
           </a>
         </div>
 
-        {/* Scroll spacer: morph zone + reveal zone */}
+        {/* Scroll spacer: morph zone only */}
         <div style={{
-          height: `${100 + SCENE_MANIFEST.length * 200}vh`,
+          height: `${SCENE_MANIFEST.length * 200}vh`,
           width: '100%',
           position: 'relative',
           zIndex: 1,
@@ -240,20 +238,23 @@ function AppInner() {
         }} />
       </div>
 
-      {/* ── Shop panel: slides up over the fixed hero canvas ── */}
-      <div
-        ref={shopRef}
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          transform: `translateY(${shopTranslateY}vh)`,
-          // Lifted card shadow that deepens as it rises
-          filter: `drop-shadow(0 ${-8 + eased * -40}px ${20 + eased * 60}px rgba(40,28,20,${0.10 + eased * 0.18}))`,
-          willChange: 'transform, filter',
-        }}
-      >
-        <ShopSection />
-        <Footer />
+      {/* ── Shop panel: sticky wrapper to avoid JS transform jitter ── */}
+      <div style={{ position: 'relative', zIndex: 10 }}>
+        <div
+          ref={shopRef}
+          style={{
+            position: 'sticky',
+            top: 0,
+            opacity: shopOpacity,
+            pointerEvents: shopOpacity > 0.05 ? 'auto' : 'none',
+            willChange: 'opacity',
+          }}
+        >
+          <ShopSection />
+          <Footer />
+        </div>
+        {/* Extra height allowing the wrapper to scroll up while the sticky child stays pinned */}
+        <div style={{ height: `${REVEAL_VH * 100}vh`, pointerEvents: 'none' }} />
       </div>
 
       <CartDrawer isOpen={cartOpen} onClose={closeCart} />
