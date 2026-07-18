@@ -5,7 +5,9 @@ export function WatercolorBlobs() {
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    let rafId: number;
+    const container = blobsRef.current[0]?.parentElement?.parentElement;
+    let rafId: number | null = null;
+    let running = false;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
@@ -21,7 +23,7 @@ export function WatercolorBlobs() {
     const animate = () => {
       currentX += (targetX - currentX) * 0.05;
       currentY += (targetY - currentY) * 0.05;
-      
+
       blobsRef.current.forEach((el, index) => {
         if (el) {
           const parallax = (index + 1) * 0.08;
@@ -29,16 +31,43 @@ export function WatercolorBlobs() {
         }
       });
 
-      rafId = requestAnimationFrame(animate);
-      frameRef.current = rafId;
+      if (running) {
+        rafId = requestAnimationFrame(animate);
+        frameRef.current = rafId;
+      }
     };
-    animate();
+
+    // Pause the RAF loop when blobs are fully off-screen (e.g. shop is visible).
+    // IntersectionObserver fires off the main thread and is essentially free.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !running) {
+          running = true;
+          rafId = requestAnimationFrame(animate);
+          frameRef.current = rafId;
+        } else if (!entry.isIntersecting && running) {
+          running = false;
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        }
+      },
+      { threshold: 0 }
+    );
+
+    if (container) io.observe(container);
+
+    // Also start immediately if already visible
+    running = true;
+    rafId = requestAnimationFrame(animate);
+    frameRef.current = rafId;
 
     return () => {
+      running = false;
+      io.disconnect();
       window.removeEventListener('mousemove', handleMouseMove);
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-      }
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
   }, []);
 

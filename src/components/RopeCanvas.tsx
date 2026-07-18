@@ -96,7 +96,9 @@ export function RopeCanvas({
 
     const loop = () => {
       engine.update();
-      engine.draw();
+      // Only repaint when something has moved — skipping draw() on idle frames
+      // avoids a full canvas raster pass at 60fps when the rope is settled.
+      if (engine.isAwake) engine.draw();
       frameRef.current = requestAnimationFrame(loop);
     };
     loop();

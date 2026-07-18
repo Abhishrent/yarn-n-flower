@@ -142,7 +142,9 @@ function AppInner() {
 
       {/* Hero — fixed canvas + scroll spacer */}
       <div style={{ position: 'relative' }}>
-        <WatercolorBlobs />
+        <div style={{ opacity: Math.max(0, 1 - shopOpacity), willChange: 'opacity' }}>
+          <WatercolorBlobs />
+        </div>
         <RopeCanvas
           targetText={targetText}
           scrollProgress={scrollProgress}

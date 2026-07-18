@@ -65,7 +65,8 @@ export function ProductCard({ product }: { product: Product }) {
         flexDirection: 'column',
         cursor: 'default',
         border: '1px solid rgba(0,0,0,0.03)',
-        isolation: 'isolate',
+        // isolation:isolate was removed — it forced a new stacking context
+        // per card which prevents the browser from coalescing card layers.
       }}
     >
       {/* Dangling Price Tag — physics driven */}
@@ -93,10 +94,11 @@ export function ProductCard({ product }: { product: Product }) {
           transform: 'translateX(-50%) rotate(-3deg)',
           width: '22px',
           height: '9px',
-          background: 'rgba(255,255,255,0.7)',
-          border: '1px solid rgba(255,255,255,0.45)',
-          backdropFilter: 'blur(2px)',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.12)',
+          // Opaque semi-transparent white — no backdropFilter blur so this
+          // div does not trigger its own GPU compositing layer.
+          background: 'rgba(255,255,255,0.82)',
+          border: '1px solid rgba(200,200,200,0.6)',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.10)',
           zIndex: 12,
         }} />
 
@@ -114,7 +116,6 @@ export function ProductCard({ product }: { product: Product }) {
             stroke="#c97c50"
             strokeWidth="1.8"
             strokeLinecap="round"
-            style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.18))' }}
           />
         </svg>
 
@@ -125,17 +126,11 @@ export function ProductCard({ product }: { product: Product }) {
             position: 'absolute',
             top: 0,
             left: 0,
-            /*
-             * transform is set by the hook each frame, e.g.:
-             *   translate(Xpx, Ypx) rotate(Ndeg)
-             * transformOrigin is the hole at centre-top of the tag shape.
-             * Tag is 48px wide; hole is at 24px from left, 8px from top.
-             * We offset initial left by -24px so translate moves the hole
-             * to the exact rope-end coordinate.
-             */
             marginLeft: '-24px',
             transformOrigin: '24px 8px',
-            filter: 'drop-shadow(1px 4px 6px rgba(0,0,0,0.22))',
+            // box-shadow on the wrapper is composited by the card's own layer
+            // and costs nothing extra; drop-shadow CSS filter was creating a
+            // separate GPU offscreen surface per card.
             pointerEvents: 'none',
             willChange: 'transform',
           }}
