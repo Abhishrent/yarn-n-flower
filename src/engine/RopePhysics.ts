@@ -115,10 +115,12 @@ export class RopePhysics {
   }
 
   isTouchingRope() {
+    const mx = this.mouse.x, my = this.mouse.y;
     for (let i = 0; i <= this.SEGS; i++) {
-      const dx = this.nodes[i].x - this.mouse.x;
-      const dy = this.nodes[i].y - this.mouse.y;
-      if (Math.hypot(dx, dy) < 80) return true;
+      const dx = this.nodes[i].x - mx;
+      const dy = this.nodes[i].y - my;
+      // Inlined distance-squared avoids Math.hypot call in hot loop
+      if (dx * dx + dy * dy < 6400) return true; // 80² = 6400
     }
     return false;
   }
@@ -188,19 +190,21 @@ export class RopePhysics {
         }
       }
 
-      const dx = n.x - this.mouse.x, dy = n.y - this.mouse.y;
-      const d = Math.hypot(dx, dy);
-      if (d < 80 && d > 0.1) {
+      // Mouse repulsion — inlined sqrt avoids Math.hypot overhead
+      const mdx = n.x - this.mouse.x, mdy = n.y - this.mouse.y;
+      const distSq = mdx * mdx + mdy * mdy;
+      if (distSq < 6400 && distSq > 0.01) { // 80² = 6400
+        const d = Math.sqrt(distSq);
         const f = ((80 - d) / 80) * 7;
-        n.x += (dx / d) * f;
-        n.y += (dy / d) * f;
+        n.x += (mdx / d) * f;
+        n.y += (mdy / d) * f;
       }
     }
 
-    // Fewer iterations = faster CPU loop; 6 is enough for smooth visual quality
-    // at 1200 segs. Inlined sqrt instead of Math.hypot saves ~15% in this hot path.
+    // 4 constraint iterations is sufficient for smooth visual quality at 1200 segs.
+    // Inlined sqrt instead of Math.hypot saves ~15% in this hot path.
     const sl = this.segLen;
-    for (let iter = 0; iter < 6; iter++) {
+    for (let iter = 0; iter < 4; iter++) {
       for (let i = 0; i < this.SEGS; i++) {
         const a = this.nodes[i], b = this.nodes[i + 1];
         const dx = b.x - a.x, dy = b.y - a.y;
@@ -210,11 +214,11 @@ export class RopePhysics {
         b.x -= dx * diff; b.y -= dy * diff;
       }
       if (this.nodes[0]) {
-        this.nodes[0].x = 0; 
+        this.nodes[0].x = 0;
         this.nodes[0].y = this.H * 0.5;
       }
       if (this.nodes[this.SEGS]) {
-        this.nodes[this.SEGS].x = this.W; 
+        this.nodes[this.SEGS].x = this.W;
         this.nodes[this.SEGS].y = this.H * 0.5;
       }
     }

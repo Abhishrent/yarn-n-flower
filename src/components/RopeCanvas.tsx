@@ -26,7 +26,10 @@ export function RopeCanvas({
 }: RopeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<RopePhysics | null>(null);
-  const frameRef = useRef<number | null>(null);
+  const frameRef  = useRef<number | null>(null);
+  // Cache the canvas bounding rect — getBoundingClientRect is a layout-forcing
+  // call; caching it on mount/resize avoids re-querying it on every mousemove.
+  const rectCache = useRef<DOMRect | null>(null);
 
   // Build the full morph chain: [text target, ...manifest entries]
   // The text target is always first; scrolling progresses through the rest.
@@ -54,6 +57,8 @@ export function RopeCanvas({
 
     const handleResize = () => {
       engine.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+      // Refresh cached rect after resize so mouse coords remain accurate
+      rectCache.current = canvas.getBoundingClientRect();
       
       // Warm up cache for all targets in the manifest
       for (const entry of morphChain) {
@@ -70,8 +75,12 @@ export function RopeCanvas({
     handleResize();
     window.addEventListener('resize', handleResize);
 
+    // Seed the rect cache once at mount (handleResize already called it above)
+    rectCache.current = canvas.getBoundingClientRect();
+
     const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = rectCache.current;
+      if (!rect) return;
       engine.setMouse(e.clientX - rect.left, e.clientY - rect.top);
       
       if (engine.initialAnimationComplete && !hasInteracted && engine.isTouchingRope()) {
