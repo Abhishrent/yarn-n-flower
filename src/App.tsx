@@ -228,6 +228,23 @@ function AppInner() {
           </a>
         </div>
 
+        {/* ── Fixed Frame Mask Overlay ──
+            This duplicates the background but clips a hole in the middle.
+            Since it sits ABOVE the shop (z-index 15), it seamlessly masks 
+            out the shop content scrolling outside the 24px margins!
+        */}
+        <div style={{
+          position: 'fixed',
+          top: 0, left: 0, right: 0, bottom: 0,
+          zIndex: 15,
+          pointerEvents: 'none',
+          opacity: shopOpacity,
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 24px 0%, 24px 24px, 24px calc(100% - 24px), calc(100% - 24px) calc(100% - 24px), calc(100% - 24px) 24px, 24px 24px, 24px 0%)',
+          willChange: 'opacity',
+        }}>
+          <WatercolorBlobs />
+        </div>
+
         {/* Scroll spacer: morph zone only */}
         <div style={{
           height: `${SCENE_MANIFEST.length * 200}vh`,
