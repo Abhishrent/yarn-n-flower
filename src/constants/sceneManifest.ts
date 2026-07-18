@@ -12,4 +12,18 @@ export const SCENE_MANIFEST = [
     position: { x: 0.5, y: 0.5 },
     scale: 0.8,
   },
+  {
+    id: 'flower_pause',
+    type: 'svg',
+    content: FLOWER_SVG,
+    position: { x: 0.5, y: 0.5 },
+    scale: 0.8,
+  },
+  {
+    id: 'margins',
+    type: 'margins',
+    content: '',
+    position: { x: 0.5, y: 0.5 },
+    scale: 1.0,
+  }
 ];

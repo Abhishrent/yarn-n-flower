@@ -201,6 +201,60 @@ export const MorphTargetGenerator = {
       }
     } else if (type === 'svg') {
       appendGlyphPath(content, 0);
+    } else if (type === 'margins') {
+      const margin = 24;
+      const minX = -W/2 + margin;
+      const maxX = W/2 - margin;
+      const minY = -H/2 + margin;
+      const maxY = H/2 - margin;
+
+      // Define key points
+      const A = { x: minX, y: 0 };
+      const B = { x: minX, y: minY };
+      const C = { x: maxX, y: minY };
+      const E = { x: maxX, y: maxY };
+      const F = { x: minX, y: maxY };
+      const D = { x: maxX, y: 0 };
+
+      // Segments
+      const segments = [
+        { p1: A, p2: B, len: Math.abs(B.y - A.y) },
+        { p1: B, p2: C, len: Math.abs(C.x - B.x) },
+        { p1: C, p2: E, len: Math.abs(E.y - C.y) },
+        { p1: E, p2: F, len: Math.abs(F.x - E.x) },
+        { p1: F, p2: A, len: Math.abs(A.y - F.y) },
+        { p1: A, p2: F, len: Math.abs(F.y - A.y) },
+        { p1: F, p2: E, len: Math.abs(E.x - F.x) },
+        { p1: E, p2: D, len: Math.abs(D.y - E.y) }
+      ];
+
+      const textTotalLen = segments.reduce((sum, seg) => sum + seg.len, 0);
+      const targetPoints: { x: number; y: number }[] = [];
+
+      for (let i = 0; i <= TEXT_SEGS; i++) {
+        const targetD = (i / TEXT_SEGS) * textTotalLen;
+        let dSoFar = 0;
+        let added = false;
+        for (const seg of segments) {
+          if (targetD <= dSoFar + seg.len) {
+            const t = seg.len === 0 ? 0 : (targetD - dSoFar) / seg.len;
+            targetPoints.push({
+              x: seg.p1.x + t * (seg.p2.x - seg.p1.x),
+              y: seg.p1.y + t * (seg.p2.y - seg.p1.y)
+            });
+            added = true;
+            break;
+          }
+          dSoFar += seg.len;
+        }
+        if (!added) {
+          targetPoints.push({ ...segments[segments.length - 1].p2 });
+        }
+      }
+
+      const result = { targetPoints, textTotalLen };
+      this.cache.set(this.cacheKey(type, content, W, H, scale), result);
+      return result;
     }
 
     const result = this.computeTextPathFromRaw(rawPath, TEXT_SEGS, W, H, scale);

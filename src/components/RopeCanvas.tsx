@@ -80,8 +80,8 @@ export function RopeCanvas({
     };
     const handleMouseLeave = () => engine.setMouse(-9999, -9999);
 
-    canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseleave', handleMouseLeave);
 
     engine.startInitialAnimation();
 
@@ -94,8 +94,8 @@ export function RopeCanvas({
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseleave', handleMouseLeave);
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);
       }
@@ -161,8 +161,8 @@ export function RopeCanvas({
         top: 0,
         left: 0,
         background: 'transparent',
-        cursor: 'crosshair',
-        zIndex: 0
+        pointerEvents: 'none',
+        zIndex: 20
       }} 
     />
   );

@@ -141,9 +141,12 @@ export class RopePhysics {
       const targetSegLen = this.textTotalLen / this.SEGS;
       this.segLen += (targetSegLen - this.segLen) * 0.02;
 
-      let tcy = 0;
-      for (let p of this.targetPoints) { tcy += p.y; }
-      tcy /= this.targetPoints.length;
+      let minY = Infinity, maxY = -Infinity;
+      for (let p of this.targetPoints) {
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      let tcy = (minY === Infinity) ? 0 : (minY + maxY) / 2;
 
       offsetX = this.W * this.targetPosition.x; 
       offsetY = (this.H * this.targetPosition.y) - tcy; 

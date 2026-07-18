@@ -54,8 +54,9 @@ function AppInner() {
           setScrollProgress(sp);
         }
 
-        const revealStart = maxMorphScroll;
-        const revealEnd   = revealStart + vh * REVEAL_VH;
+        // Shop reveals during the LAST morph interval
+        const revealStart = vh * (SCENE_MANIFEST.length - 1) * 2;
+        const revealEnd   = maxMorphScroll;
         const rp = Math.min(1, Math.max(0, (scrollY - revealStart) / (revealEnd - revealStart)));
         setRevealProgress(rp);
       });
@@ -231,7 +232,7 @@ function AppInner() {
 
         {/* Scroll spacer: morph zone + reveal zone */}
         <div style={{
-          height: `${100 + SCENE_MANIFEST.length * 200 + REVEAL_VH * 100}vh`,
+          height: `${100 + SCENE_MANIFEST.length * 200}vh`,
           width: '100%',
           position: 'relative',
           zIndex: 1,
