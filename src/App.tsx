@@ -98,15 +98,15 @@ function AppInner() {
     <div id="app-root">
       <Navbar />
 
-      {inShopRegion && (
+      {revealProgress >= 0.95 && (
         <button
           id="cart-btn"
           onClick={openCart}
           aria-label={`Open cart, ${itemCount} items`}
           style={{
             position: 'fixed',
-            right: '24px',
-            bottom: '24px',
+            right: '48px',
+            top: '48px',
             zIndex: 120,
             display: 'flex',
             alignItems: 'center',
@@ -118,6 +118,7 @@ function AppInner() {
             cursor: 'pointer',
             transition: 'transform 0.25s var(--transition-spring), box-shadow 0.25s ease, background 0.25s ease',
             boxShadow: itemCount > 0 ? '0 8px 24px rgba(201,124,80,0.32)' : '0 6px 18px rgba(42,32,24,0.12)',
+            animation: 'cartEntranceAndBounce 1s cubic-bezier(0.34, 1.56, 0.64, 1) both',
           }}
           onMouseEnter={e => {
             e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
@@ -126,7 +127,11 @@ function AppInner() {
             e.currentTarget.style.transform = 'translateY(0) scale(1)';
           }}
         >
-          <span style={{ fontSize: '18px', lineHeight: 1 }}>🛍</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
           <span style={{
             fontFamily: 'var(--font-body)',
             fontSize: '13px',
@@ -273,6 +278,28 @@ function AppInner() {
         @keyframes pulse {
           0%, 100% { opacity: 0.3; transform: scaleY(1); }
           50%       { opacity: 1;   transform: scaleY(1.15); }
+        }
+        @keyframes cartEntranceAndBounce {
+          0% {
+            opacity: 0;
+            transform: translateY(-40px) scale(0.5);
+          }
+          50% {
+            opacity: 1;
+            transform: translateY(0) scale(1.12);
+          }
+          65% {
+            transform: translateY(-8px) scale(0.96);
+          }
+          80% {
+            transform: translateY(0) scale(1.04);
+          }
+          90% {
+            transform: translateY(-2px) scale(0.99);
+          }
+          100% {
+            transform: translateY(0) scale(1);
+          }
         }
       `}</style>
     </div>

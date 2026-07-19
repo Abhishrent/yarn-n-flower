@@ -77,7 +77,7 @@ export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               margin: 0,
               lineHeight: 1.2,
             }}>
-              Your Basket 🛍
+              Your Basket
             </h2>
             <p style={{
               fontFamily: 'var(--font-body)',
@@ -129,11 +129,10 @@ export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               padding: '40px 28px',
               textAlign: 'center',
             }}>
-              <div style={{
-                fontSize: '72px',
-                lineHeight: 1,
-                animation: 'gentleBob 3s ease-in-out infinite',
-              }}>🧶</div>
+              <svg width="72" height="72" viewBox="0 0 200 320" fill="none" stroke="var(--terracotta)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'gentleBob 3s ease-in-out infinite', opacity: 0.6 }}>
+                <path d="M 200 120 L 170 120 C 165 80 140 50 100 50 C 60 50 35 80 30 120 L 0 120 L 0 280 C 0 295 12 308 27 308 L 173 308 C 188 308 200 295 200 280 Z" />
+                <path d="M 100 68 C 128 68 148 90 152 120 L 48 120 C 52 90 72 68 100 68 Z" />
+              </svg>
               <h3 style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: '1.2rem',
@@ -355,7 +354,10 @@ export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                 padding: '16px',
                 textAlign: 'center',
               }}>
-                <div style={{ fontSize: '28px', marginBottom: '6px' }}>🌸</div>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--sage-deep)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '8px' }}>
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
                 <p style={{
                   fontFamily: 'var(--font-body)',
                   fontSize: '14px',
@@ -372,7 +374,7 @@ export function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                   margin: '4px 0 0',
                   opacity: 0.8,
                 }}>
-                  We're weaving the backend together 🧶
+                  We're weaving the backend together.
                 </p>
               </div>
             ) : (

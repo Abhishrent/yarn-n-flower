@@ -14,7 +14,6 @@ export interface Product {
 export interface Category {
   id: string;
   label: string;
-  emoji: string;
 }
 
 export const products: Product[] = [
@@ -220,9 +219,9 @@ export const products: Product[] = [
 ];
 
 export const categories: Category[] = [
-  { id: 'all',         label: 'All Items',    emoji: '✨' },
-  { id: 'flowers',     label: 'Flowers',      emoji: '🌸' },
-  { id: 'bags',        label: 'Bags',         emoji: '👜' },
-  { id: 'dolls',       label: 'Dolls',        emoji: '🧸' },
-  { id: 'accessories', label: 'Accessories',  emoji: '🎀' },
+  { id: 'all',         label: 'All Items' },
+  { id: 'flowers',     label: 'Flowers' },
+  { id: 'bags',        label: 'Bags' },
+  { id: 'dolls',       label: 'Dolls' },
+  { id: 'accessories', label: 'Accessories' },
 ];

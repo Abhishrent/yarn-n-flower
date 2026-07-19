@@ -295,54 +295,53 @@ export function ProductCard({ product }: { product: Product }) {
                 : 'linear-gradient(135deg, var(--charcoal) 0%, #2a221d 100%)',
               color: 'white',
               border: 'none',
-              borderRadius: '24px', // pill shape
+              borderRadius: '100px', // elegant pill shape
               padding: '0 16px',
-              height: '42px',
+              height: '36px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
               flexShrink: 0,
-              whiteSpace: 'nowrap',
               cursor: 'pointer',
               fontFamily: 'var(--font-display)',
-              fontSize: '13px',
+              fontSize: '12px',
               fontWeight: 600,
-              letterSpacing: '0.03em',
+              letterSpacing: '0.02em',
               textTransform: 'uppercase',
-              transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-              transform: added ? 'scale(1.05)' : 'scale(1)',
+              transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+              transform: added ? 'scale(1.03)' : 'scale(1)',
               boxShadow: added
-                ? '0 6px 16px rgba(143, 173, 143, 0.4)'
-                : '0 4px 12px rgba(58,48,40,0.2), inset 0 1px 0 rgba(255,255,255,0.1)',
+                ? '0 4px 12px rgba(143, 173, 143, 0.3)'
+                : '0 3px 8px rgba(58,48,40,0.15), inset 0 1px 0 rgba(255,255,255,0.1)',
             }}
             onMouseEnter={e => { 
               if (!added) {
-                e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
-                e.currentTarget.style.boxShadow = '0 8px 20px rgba(58,48,40,0.25), inset 0 1px 0 rgba(255,255,255,0.15)';
+                e.currentTarget.style.transform = 'translateY(-1.5px) scale(1.02)';
+                e.currentTarget.style.boxShadow = '0 6px 14px rgba(58,48,40,0.2), inset 0 1px 0 rgba(255,255,255,0.15)';
               } 
             }}
             onMouseLeave={e => { 
               if (!added) {
                 e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(58,48,40,0.2), inset 0 1px 0 rgba(255,255,255,0.1)';
+                e.currentTarget.style.boxShadow = '0 3px 8px rgba(58,48,40,0.15), inset 0 1px 0 rgba(255,255,255,0.1)';
               }
             }}
             title="Add to Basket"
           >
             {added ? (
               <>
-                <span style={{ fontSize: '16px', fontWeight: 'bold' }}>✓</span>
+                <span style={{ fontSize: '13px', fontWeight: 'bold', lineHeight: 1 }}>✓</span>
                 <span>Added</span>
               </>
             ) : (
               <>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                   <line x1="3" y1="6" x2="21" y2="6"></line>
                   <path d="M16 10a4 4 0 0 1-8 0"></path>
                 </svg>
-                <span>Add to Basket</span>
+                <span>Add</span>
               </>
             )}
           </button>

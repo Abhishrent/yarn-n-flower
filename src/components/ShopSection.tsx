@@ -166,7 +166,6 @@ export function ShopSection() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
                   padding: '8px 18px',
                   border: 'none',
                   borderRadius: '32px',
@@ -181,7 +180,6 @@ export function ShopSection() {
                   transform: isActive ? 'scale(1.02)' : 'scale(1)',
                 }}
               >
-                <span>{cat.emoji}</span>
                 <span>{cat.label}</span>
               </button>
             );
